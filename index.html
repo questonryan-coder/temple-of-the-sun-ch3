@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Temple of the Sun — Ch.3: The Kit</title>
+<meta name="description" content="Flagship Friday Chapter 3: earn your explorer's kit — Vine Rope and Banana Bait — manage HP and stamina, and claim the Cascade Relic behind the waterfall. Free, no signup.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--gold:#f5c542;--gold2:#ffdf8a;--ink:#1d1408;--panel:rgba(24,16,6,.88);--leaf:#3f9e4d}
+html,body{background:#0d1a10;color:#fff8e7;font-family:Georgia,'Times New Roman',serif;min-height:100%}
+body{background:radial-gradient(1200px 600px at 50% -10%,#2e5d33 0%,#12260f 55%,#081208 100%)}
+#wrap{max-width:1060px;margin:0 auto;padding:10px 10px 26px}
+header{text-align:center;padding:8px 4px 4px}
+header .kicker{letter-spacing:.35em;font-size:11px;color:var(--gold2);text-transform:uppercase}
+header h1{font-size:clamp(26px,5.4vw,46px);color:var(--gold);text-shadow:0 2px 0 #7a4d00,0 6px 24px rgba(245,197,66,.35);line-height:1.05}
+header p{color:#e9dcbb;font-size:clamp(13px,2.6vw,16px);margin-top:4px}
+#stage{position:relative;border:3px solid #8a6420;border-radius:16px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.6);background:#87b7d9}
+canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;touch-action:none}
+#hud{position:absolute;top:0;left:0;right:0;display:none;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;background:linear-gradient(rgba(10,8,2,.72),rgba(10,8,2,0));pointer-events:none}
+#hud.on{display:flex}
+.chip{background:var(--panel);border:1px solid #8a6420;border-radius:999px;padding:5px 11px;font-size:13px;white-space:nowrap}
+#objective{flex:1 1 200px;text-align:center;color:var(--gold2);border-radius:12px;white-space:normal;line-height:1.25}
+.barWrap{display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid #8a6420;border-radius:999px;padding:5px 10px;font-size:12px}
+.bar{width:86px;height:11px;background:#3a2c14;border-radius:99px;overflow:hidden;border:1px solid #0008}
+.bar>i{display:block;height:100%;width:100%;transition:width .15s}
+#hpFill{background:linear-gradient(90deg,#e5484d,#ff8a5c)}
+#stFill{background:linear-gradient(90deg,#39c26d,#b7e26b)}
+#inv{display:flex;gap:6px;pointer-events:auto}
+.invBtn{min-height:44px;min-width:64px;border:2px solid #8a6420;background:var(--panel);color:#fff8e7;border-radius:12px;font-family:inherit;font-size:13px;padding:4px 8px;cursor:pointer}
+.invBtn.ready{border-color:var(--gold);box-shadow:0 0 12px rgba(245,197,66,.65)}
+.invBtn:disabled{opacity:.45;cursor:default}
+#muteBtn{min-height:44px;min-width:44px;border:1px solid #8a6420;background:var(--panel);color:#fff8e7;border-radius:12px;cursor:pointer;font-size:16px;pointer-events:auto}
+#banner{position:absolute;left:50%;top:18%;transform:translateX(-50%);background:var(--panel);border:2px solid var(--gold);color:var(--gold2);border-radius:14px;padding:10px 18px;font-size:clamp(15px,3.4vw,22px);text-align:center;display:none;max-width:92%;z-index:5;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#prompt{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);background:rgba(10,8,2,.85);border:1px solid var(--gold);color:#fff;border-radius:999px;padding:8px 16px;font-size:14px;display:none;z-index:5;max-width:94%;text-align:center}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow-y:auto;background:linear-gradient(rgba(8,18,8,.55),rgba(8,18,8,.86));padding:18px 14px;text-align:center;z-index:6}
+.screen h2{font-size:clamp(24px,5vw,40px);color:var(--gold);text-shadow:0 3px 18px #000}
+.screen .story{max-width:640px;color:#fdf3d8;font-size:clamp(14px,2.8vw,17px);line-height:1.45;margin:8px 0;text-shadow:0 1px 6px #000}
+.howto{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:760px;margin:6px 0}
+.howto div{background:var(--panel);border:1px solid #8a6420;border-radius:12px;padding:9px 12px;font-size:13.5px;line-height:1.35;flex:1 1 200px;max-width:250px}
+.howto b{color:var(--gold2)}
+.bigBtn{min-height:56px;padding:12px 34px;font-family:inherit;font-size:20px;font-weight:bold;color:var(--ink);background:linear-gradient(#ffe9a3,var(--gold));border:3px solid #7a4d00;border-radius:999px;cursor:pointer;margin:10px 4px 4px;box-shadow:0 8px 24px rgba(245,197,66,.4)}
+.bigBtn:active{transform:translateY(2px)}
+.ghostBtn{min-height:48px;padding:10px 22px;font-family:inherit;font-size:16px;color:var(--gold2);background:var(--panel);border:2px solid #8a6420;border-radius:999px;cursor:pointer;margin:10px 4px 4px}
+#shelf{font-size:14px;color:#e9dcbb;background:var(--panel);border:1px solid #8a6420;border-radius:12px;padding:8px 14px;margin-top:8px;max-width:92%}
+.tipCard{background:linear-gradient(160deg,#fff6da,#ffe3a1);color:var(--ink);border:3px solid #b8860b;border-radius:16px;padding:14px 16px;margin:14px auto 4px;max-width:560px;width:100%}
+.tipCard h3{font-size:19px}
+.tipCard p{font-size:13.5px;margin:5px 0 10px;line-height:1.4}
+.bananas{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.banana{min-height:48px;display:inline-flex;align-items:center;padding:10px 16px;background:#fff;border:2px solid #b8860b;border-radius:999px;color:var(--ink);text-decoration:none;font-weight:bold;font-size:15px}
+.banana:hover{background:#fff0c2}
+.doors{margin-top:12px;font-size:14px}
+.doors a{color:var(--gold2)}
+#kongRow{display:flex;gap:12px;align-items:center;max-width:680px;margin:10px auto 0;background:var(--panel);border:1px solid #8a6420;border-radius:16px;padding:10px 14px;text-align:left}
+#kongRow img{width:74px;height:74px;border-radius:50%;object-fit:cover;object-position:top;border:3px solid var(--gold);flex:none}
+#kongRow .who{color:var(--gold);font-size:12px;letter-spacing:.2em}
+#kongTip{font-size:15px;line-height:1.4;color:#fdf3d8}
+#touch{display:none;gap:8px;justify-content:space-between;padding:10px 2px 0}
+#touch.on{display:flex}
+.tGroup{display:flex;gap:8px}
+.tBtn{width:64px;height:64px;border-radius:50%;border:2px solid #8a6420;background:rgba(24,16,6,.85);color:var(--gold2);font-size:24px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.tBtn:active{background:#8a6420;color:#fff}
+.tBtn.small{width:56px;height:56px;font-size:20px}
+footer{text-align:center;color:#cdbd93;font-size:13px;margin-top:14px;line-height:1.6}
+footer a{color:var(--gold2)}
+.hidden{display:none!important}
+@media(max-width:560px){
+ .bar{width:54px}.chip{font-size:12px;padding:4px 8px}
+ #objective{order:5;flex-basis:100%}
+ #prompt{bottom:84px}
+ .screen{padding:12px 10px}
+ #kongRow img{width:56px;height:56px}
+}
+</style>
+</head>
+<body>
+<div id="wrap">
+<header>
+ <div class="kicker">Banana Arcade Flagship · Flagship Friday</div>
+ <h1>🏛️ Temple of the Sun</h1>
+ <p>Chapter 3 — <b>The Kit</b> · Earn the Vine Rope &amp; Banana Bait. Cross the falls. Claim the Cascade Relic.</p>
+</header>
+
+<div id="stage">
+ <canvas id="game" width="960" height="540" aria-label="Temple of the Sun Chapter 3 game canvas"></canvas>
+
+ <div id="hud">
+  <div class="barWrap">❤️ <span class="bar"><i id="hpFill"></i></span><span id="hpNum">100</span></div>
+  <div class="barWrap">⚡ <span class="bar"><i id="stFill"></i></span><span id="stNum">100</span></div>
+  <div class="chip" id="objective">🎯 Find the supply cache</div>
+  <div class="chip" id="bananaChip">🍌 0</div>
+  <div id="inv">
+   <button class="invBtn" id="ropeBtn" disabled>🪢 Rope<br><small>R</small></button>
+   <button class="invBtn" id="baitBtn" disabled>🍌 Bait ×0<br><small>B</small></button>
+  </div>
+  <button id="muteBtn" aria-label="Toggle sound">🔊</button>
+ </div>
+ <div id="banner"></div>
+ <div id="prompt"></div>
+
+ <div class="screen" id="homeScreen">
+  <h2>Chapter 3: The Kit</h2>
+  <p class="story">The relics of Chapters 1–2 opened the waterfall trail — but the trail fights back now. Your explorer kit is scattered ahead: a <b>Vine Rope</b> for the chasms, <b>Banana Bait</b> for the Stone Sentinel, and your own <b>HP &amp; stamina</b> to manage. Behind the falls waits the <b>Cascade Relic</b>.</p>
+  <div class="howto">
+   <div><b>Move</b><br>◀ ▶ / A D · Jump W / Space<br>Sprint: hold Shift (drains ⚡)</div>
+   <div><b>🪢 Vine Rope (R)</b><br>At a golden anchor post, rig a vine bridge across the gap.</div>
+   <div><b>🍌 Banana Bait (B)</b><br>Toss bait to pull the Stone Sentinel off its gate. Bananas heal + restore stamina.</div>
+   <div><b>🧗 Climb</b><br>Hold ▲ / W at a vine wall. Climbing drains stamina — rest on ledges.</div>
+  </div>
+  <button class="bigBtn" id="startBtn">▶ Enter the Waterfall Trail</button>
+  <div id="shelf"></div>
+  <div id="kongRow">
+   <img src="kong.webp" alt="KONG, your guide">
+   <div><div class="who">🦍 KONG · YOUR GUIDE</div><div id="kongTip">“A kit is only as good as the explorer carrying it. Rope for the gaps, bait for the guardian, and never sprint on an empty stomach — bananas are medicine out here.”</div></div>
+  </div>
+  <div class="tipCard">
+   <h3>🍌 Feed KONG a banana</h3>
+   <p>Built by Queston + KONG and kept free on purpose — feed KONG a banana if it made your day.</p>
+   <div class="bananas">
+    <a class="banana" href="https://paypal.me/queston/3" target="_blank" rel="noopener">🍌 Banana $3</a>
+    <a class="banana" href="https://paypal.me/queston/5" target="_blank" rel="noopener">🍌🍌 Banana Bunch $5</a>
+    <a class="banana" href="https://paypal.me/queston/10" target="_blank" rel="noopener">🍌🍌🍌 Banana Feast $10</a>
+   </div>
+  </div>
+  <div class="doors">New here? <a href="https://questonryan-coder.github.io/temple-of-the-sun-ch1/">Chapter 1</a> · <a href="https://questonryan-coder.github.io/temple-of-the-sun-ch2/">Chapter 2</a> · Rest after the trail at <a href="https://auraflowfocus.com">AuraFlow</a> 🌙</div>
+ </div>
+
+ <div class="screen hidden" id="endScreen">
+  <h2 id="endTitle">🏆 Cascade Relic Claimed!</h2>
+  <p class="story" id="endStats"></p>
+  <div id="shelf2"></div>
+  <div>
+   <button class="bigBtn" id="againBtn">↻ Play Chapter 3 Again</button>
+   <button class="ghostBtn" id="homeBtn">🏠 Trailhead</button>
+  </div>
+  <div class="tipCard">
+   <h3>🍌 Feed KONG a banana</h3>
+   <p>Built by Queston + KONG and kept free on purpose — feed KONG a banana if it made your day.</p>
+   <div class="bananas">
+    <a class="banana" href="https://paypal.me/queston/3" target="_blank" rel="noopener">🍌 Banana $3</a>
+    <a class="banana" href="https://paypal.me/queston/5" target="_blank" rel="noopener">🍌🍌 Banana Bunch $5</a>
+    <a class="banana" href="https://paypal.me/queston/10" target="_blank" rel="noopener">🍌🍌🍌 Banana Feast $10</a>
+   </div>
+  </div>
+  <div class="doors">Chapter 4 — the Stone Ape — lands next Flagship Friday. Until then: <a href="https://auraflowfocus.com">sleep inside a real place at AuraFlow</a> 🌙</div>
+ </div>
+
+ <div class="screen hidden" id="loseScreen">
+  <h2>💀 The Trail Wins This Round</h2>
+  <p class="story" id="loseStats"></p>
+  <div>
+   <button class="bigBtn" id="retryBtn">↻ Back to Checkpoint</button>
+   <button class="ghostBtn" id="restartBtn">Restart Chapter</button>
+  </div>
+ </div>
+</div>
+
+<div id="touch">
+ <div class="tGroup">
+  <button class="tBtn" id="tLeft" aria-label="Move left">◀</button>
+  <button class="tBtn" id="tRight" aria-label="Move right">▶</button>
+ </div>
+ <div class="tGroup">
+  <button class="tBtn small" id="tSprint" aria-label="Sprint">⚡</button>
+  <button class="tBtn" id="tJump" aria-label="Jump or climb">▲</button>
+ </div>
+</div>
+
+<footer>
+ Temple of the Sun · Chapter 3 of 5 · Your relic shelf carries over from Chapters 1–2 in this browser.<br>
+ Free forever, no signup · <a href="https://auraflowfocus.com">AuraFlow</a> · <a href="https://walknsit.com">WalkNSit</a>
+</footer>
+</div>
+<script>
+'use strict';
+/* ================= SAVE (shared with Chapters 1-2) ================= */
+const SAVE_KEY='templeOfTheSunSave';
+let save={chapter:1,relics:[],steps:0,wins:0,ch2Best:0,ch2Stars:0,ch3Best:0,ch3Stars:0,ch3Badges:[],kit:{}};
+try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s)save=Object.assign(save,s)}catch(e){}
+if(!Array.isArray(save.relics))save.relics=[];
+if(!Array.isArray(save.ch3Badges))save.ch3Badges=[];
+function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(e){}}
+const RELIC_NAMES={'sun-relic-1':'First Sun Relic','sun-relic-2':'Court Relic','sun-relic-3':'Falls Relic','sun-relic-4':'Altar Relic','sun-relic-5':'Cascade Relic'};
+function shelfText(){
+ const got=Object.keys(RELIC_NAMES).filter(id=>save.relics.includes(id));
+ const icons=Object.keys(RELIC_NAMES).map(id=>save.relics.includes(id)?'☀️':'◌').join(' ');
+ return '☀️ Relic shelf: '+icons+' — '+got.length+' of 5'+(got.length?' ('+got.map(id=>RELIC_NAMES[id]).join(', ')+')':' — start Chapter 1 to earn your first')+(save.ch3Best?' · Ch.3 best: '+save.ch3Best+'s '+'★'.repeat(save.ch3Stars||0):'');
+}
+/* ================= AUDIO (generated, no files) ================= */
+const AudioSys={ctx:null,muted:false,
+ init(){if(!this.ctx){try{this.ctx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(this.ctx&&this.ctx.state==='suspended')this.ctx.resume()},
+ tone(f,d,type,v,slide){if(!this.ctx||this.muted)return;const t=this.ctx.currentTime,o=this.ctx.createOscillator(),g=this.ctx.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(v||.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(this.ctx.destination);o.start(t);o.stop(t+d+.02)},
+ jump(){this.tone(320,.16,'sine',.08,620)},pickup(){this.tone(880,.12,'triangle',.12);setTimeout(()=>this.tone(1320,.16,'triangle',.12),70)},
+ hurt(){this.tone(180,.22,'sawtooth',.12,90)},rope(){this.tone(240,.3,'triangle',.1,520)},
+ bait(){this.tone(520,.18,'sine',.1,260)},eat(){[0,140,280].forEach((ms,i)=>setTimeout(()=>this.tone(300+i*80,.12,'square',.05),ms))},
+ gate(){this.tone(90,.7,'triangle',.16,60);this.tone(140,.7,'sine',.1,80)},
+ claim(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>this.tone(f,.35,'triangle',.14),i*130))},
+ win(){[523,659,784,1046,1318].forEach((f,i)=>setTimeout(()=>this.tone(f,.45,'triangle',.14),i*150))},
+ lose(){[392,330,262,196].forEach((f,i)=>setTimeout(()=>this.tone(f,.4,'triangle',.12),i*170))}
+};
+
+/* ================= WORLD ================= */
+const W=4700,VIEW_W=960,VIEW_H=540,GRAV=1750;
+const plats=[
+ {x:-60,y:500,w:1110,h:80},                    // A trail  -60..1050
+ {x:1380,y:500,w:1120,h:80},                   // B grotto approach 1380..2500
+ {x:2500,y:500,w:950,h:80},                    // C sentinel court 2500..3450
+ {x:3450,y:360,w:260,h:26},                    // shrine ledge (vine climb)
+ {x:3760,y:300,w:240,h:24},                    // shrine step
+ {x:4300,y:500,w:460,h:80},                    // exit ground
+ {x:420,y:404,w:150,h:20},{x:1500,y:404,w:150,h:20},{x:1960,y:404,w:150,h:20},
+ {x:2620,y:404,w:150,h:20},{x:4060,y:252,w:280,h:24} // relic altar platform (rope bridge 4000..4060 gap from step)
+];
+const bridges=[ // deployed by Vine Rope
+ {id:'chasm',x:1042,y:500,w:346,h:16,anchorX:1005,deployed:false,label:'the chasm'},
+ {id:'shrine',x:3992,y:282,w:76,h:14,anchorX:3960,deployed:false,label:'the shrine gap'}
+];
+const thorns=[{x:812,w:86},{x:1660,w:86},{x:2760,w:80}];
+const vineWall={x:3412,yTop:360,yBot:500};
+const gate={x:3260,y:288,w:34,h:212,open:false,openT:0};
+const cache={x:618,y:452,got:false};
+const baitBush={x:2140,y:446,timer:0};
+const relic={x:4195,y:196,got:false};
+const exitGate={x:4520,y:392};
+const checkpoints=[{x:110},{x:1440},{x:2560},{x:3340}];
+let bananas=[];
+function seedBananas(){bananas=[[300,452],[470,356],[700,452],[760,452],[1180,430],[1240,430],[1560,356],[1820,452],[2020,356],[2300,452],[2420,452],[2680,356],[2900,452],[3560,312],[3860,252],[4120,204],[4360,452],[4440,452]].map(([x,y])=>({x,y,got:false}))}
+seedBananas();
+
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+let mode='home',tGlob=0,camX=0,shake=0,runTime=0,particles=[];
+const player={x:110,y:430,vx:0,vy:0,w:34,h:52,face:1,onGround:false,climbing:false,anim:0};
+let hp=100,stamina=100,invuln=0,bananaCount=0,hasRope=false,baitCount=0,hasBaitKit=false;
+let checkpoint={x:110,y:430},objectiveIdx=0,ropeUses=0,baitUsed=false,relicGot=false,deaths=0;
+const sentinel={x:3060,y:428,vx:0,state:'patrol',dir:-1,timer:0,targetX:0};
+let thrownBait=null,rocks=[],rockTimer=2.5,bannerTimer=0;
+const keys={left:false,right:false,jump:false,sprint:false};
+const OBJECTIVES=[
+ '🎯 Find the supply cache east — claim the Vine Rope',
+ '🎯 Rig the Vine Rope at the golden anchor — cross the chasm',
+ '🎯 Reach the waterfall grotto — gather Banana Bait from the bush',
+ '🎯 Toss Banana Bait (B) to pull the Stone Sentinel off its gate',
+ '🎯 Climb the vine wall (hold ▲) — mind your stamina',
+ '🎯 Rig the rope at the shrine anchor — claim the Cascade Relic',
+ '🎯 Carry the Cascade Relic to the Sun Gate →'
+];
+const KONG_TIPS=[
+ '“Sprinting is borrowed speed — stamina always collects. Walk the flats, sprint the straights.”',
+ '“Golden anchor posts mean rope work. Stand close, press R, and the jungle becomes a bridge.”',
+ '“The Sentinel has guarded that gate for a thousand years. It has also never once resisted a banana.”',
+ '“Wet vine, tired arms, long fall. Climb in bursts and rest on ledges — stamina refills when you stop spending it.”',
+ '“Rocks above the shrine announce themselves with a shadow. Move when the ground darkens.”',
+ '“Every banana on the trail is a bandage and a second wind. Eat like an explorer, not a tourist.”'
+];
+let tipIdx=0;
+function setObjective(i){objectiveIdx=i;document.getElementById('objective').textContent=OBJECTIVES[i]}
+function banner(msg,secs){const b=document.getElementById('banner');b.textContent=msg;b.style.display='block';bannerTimer=secs||2.6}
+function prompt(msg){const p=document.getElementById('prompt');if(msg){p.textContent=msg;p.style.display='block'}else p.style.display='none'}
+function awardBadge(id,label){if(!save.ch3Badges.includes(id)){save.ch3Badges.push(id);persist();banner('🏅 Badge earned: '+label,3)}}
+function refreshHUD(){
+ document.getElementById('hpFill').style.width=Math.max(0,hp)+'%';
+ document.getElementById('stFill').style.width=Math.max(0,stamina)+'%';
+ document.getElementById('hpNum').textContent=Math.ceil(Math.max(0,hp));
+ document.getElementById('stNum').textContent=Math.ceil(Math.max(0,stamina));
+ document.getElementById('bananaChip').textContent='🍌 '+bananaCount;
+ const rb=document.getElementById('ropeBtn'),bb=document.getElementById('baitBtn');
+ rb.disabled=!hasRope;rb.innerHTML=hasRope?'🪢 Rope<br><small>R</small>':'🪢 Rope<br><small>not yet</small>';
+ bb.disabled=baitCount<=0;bb.innerHTML='🍌 Bait ×'+baitCount+'<br><small>B</small>';
+ const near=nearAnchor();
+ rb.classList.toggle('ready',!!near);
+ bb.classList.toggle('ready',hasBaitKit&&baitCount>0&&Math.abs(player.x-sentinel.x)<460&&!gate.open);
+}
+function nearAnchor(){if(!hasRope)return null;return bridges.find(b=>!b.deployed&&Math.abs(player.x-b.anchorX)<95&&Math.abs(player.y+player.h-b.y)<130)||null}
+function solidRects(){const r=plats.slice();bridges.forEach(b=>{if(b.deployed)r.push(b)});if(!gate.open||gate.openT<1)r.push({x:gate.x,y:gate.y+gate.openT*gate.h,w:gate.w,h:gate.h*(1-gate.openT)});return r}
+function hurt(dmg,kx,why){
+ if(invuln>0||mode!=='play')return;
+ hp-=dmg;invuln=1.1;shake=.35;AudioSys.hurt();
+ player.vx=kx||0;player.vy=-330;player.onGround=false;
+ burst(player.x+17,player.y+20,'#ff8a5c',10);
+ banner(why+' −'+dmg+' HP',1.6);refreshHUD();
+ if(hp<=0)lose();
+}
+function burst(x,y,color,n){for(let i=0;i<n;i++)particles.push({x,y,vx:(Math.random()-.5)*260,vy:-Math.random()*240,life:.7,color,r:2+Math.random()*3})}
+function resetRun(){
+ player.x=110;player.y=430;player.vx=0;player.vy=0;player.face=1;player.climbing=false;
+ hp=100;stamina=100;invuln=0;bananaCount=0;hasRope=false;baitCount=0;hasBaitKit=false;
+ checkpoint={x:110,y:430};ropeUses=0;baitUsed=false;relicGot=false;runTime=0;deaths=0;
+ bridges.forEach(b=>b.deployed=false);gate.open=false;gate.openT=0;cache.got=false;relic.got=false;
+ baitBush.timer=0;sentinel.x=3060;sentinel.state='patrol';sentinel.timer=0;thrownBait=null;rocks=[];rockTimer=2.5;
+ seedBananas();setObjective(0);refreshHUD();camX=0;
+}
+function startPlay(){
+ AudioSys.init();resetRun();mode='play';
+ document.getElementById('homeScreen').classList.add('hidden');
+ document.getElementById('endScreen').classList.add('hidden');
+ document.getElementById('loseScreen').classList.add('hidden');
+ document.getElementById('hud').classList.add('on');
+ document.getElementById('touch').classList.add('on');
+ banner('🌿 Chapter 3 — The Kit. East, explorer!',2.6);
+ document.getElementById('kongTip').textContent=KONG_TIPS[0];
+}
+function lose(){
+ mode='lose';deaths++;AudioSys.lose();
+ document.getElementById('loseStats').textContent='You fell at '+OBJECTIVES[objectiveIdx].replace('🎯 ','')+' — '+Math.floor(runTime)+'s into the chapter, '+bananaCount+' bananas gathered. Your kit and progress wait at the last checkpoint flag.';
+ document.getElementById('loseScreen').classList.remove('hidden');
+}
+function retryCheckpoint(){
+ hp=100;stamina=100;invuln=1.5;player.x=checkpoint.x;player.y=checkpoint.y;player.vx=0;player.vy=0;
+ if(sentinel.state!=='eating'&&!gate.open){sentinel.x=3060;sentinel.state='patrol'}
+ mode='play';document.getElementById('loseScreen').classList.add('hidden');refreshHUD();
+ banner('🚩 Back on your feet. The kit still fits.',2);
+}
+function win(){
+ mode='win';AudioSys.win();
+ const secs=Math.max(1,Math.round(runTime));
+ const stars=1+(hp>=55?1:0)+(bananaCount>=10?1:0);
+ if(!save.relics.includes('sun-relic-5'))save.relics.push('sun-relic-5');
+ save.chapter=Math.max(save.chapter||1,3);save.wins=(save.wins||0)+1;
+ if(!save.ch3Best||secs<save.ch3Best)save.ch3Best=secs;
+ if(stars>(save.ch3Stars||0))save.ch3Stars=stars;
+ save.kit={rope:true,bait:true};persist();
+ awardBadge('cascade','Cascade Claimed');
+ if(hp>=80)awardBadge('unscathed','Barely a Scratch');
+ if(bananaCount>=12)awardBadge('baron','Banana Baron');
+ document.getElementById('endStats').textContent='The Cascade Relic hums against your pack as the Sun Gate swings wide. Chapter complete in '+secs+'s · '+Math.ceil(hp)+' HP kept · '+bananaCount+' bananas gathered · '+'★'.repeat(stars)+'☆'.repeat(3-stars)+' · Best: '+save.ch3Best+'s. Badges: '+(save.ch3Badges.length?save.ch3Badges.join(', '):'none yet')+'.';
+ document.getElementById('shelf2').innerHTML='<div id="shelf">'+shelfText()+'</div>';
+ document.getElementById('endScreen').classList.remove('hidden');
+ burst(player.x+17,player.y,'#f5c542',40);
+}
+function useRope(){
+ const b=nearAnchor();if(!b||mode!=='play')return;
+ b.deployed=true;ropeUses++;AudioSys.rope();burst(b.anchorX,b.y-40,'#b7e26b',14);
+ banner('🪢 Vine bridge rigged across '+b.label+'!',2.4);
+ awardBadge('kit','First Kit Earned');
+ if(ropeUses>=2)awardBadge('rope-master','Rope Master');
+ if(b.id==='chasm'&&objectiveIdx===1)setObjective(2);
+ if(b.id==='shrine'&&objectiveIdx===5)setObjective(5);
+ refreshHUD();
+}
+function throwBait(){
+ if(mode!=='play'||baitCount<=0||thrownBait)return;
+ baitCount--;baitUsed=true;AudioSys.bait();
+ thrownBait={x:player.x+17,y:player.y+10,vx:player.face*300,vy:-330,landed:false,timer:0};
+ refreshHUD();
+}
+/* ================= UPDATE ================= */
+function update(dt){
+ tGlob+=dt;
+ if(bannerTimer>0){bannerTimer-=dt;if(bannerTimer<=0)document.getElementById('banner').style.display='none'}
+ particles=particles.filter(p=>{p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=500*dt;return p.life>0});
+ if(mode!=='play')return;
+ runTime+=dt;if(invuln>0)invuln-=dt;if(shake>0)shake-=dt;
+ if(gate.open&&gate.openT<1)gate.openT=Math.min(1,gate.openT+dt*.55);
+ if(baitBush.timer>0)baitBush.timer-=dt;
+
+ /* --- climbing --- */
+ const atVine=Math.abs((player.x+17)-vineWall.x)<44&&player.y+player.h>vineWall.yTop-10&&player.y<vineWall.yBot;
+ if(atVine&&keys.jump&&stamina>1){player.climbing=true}
+ if(player.climbing){
+   if(!atVine||stamina<=0){player.climbing=false;if(stamina<=0)banner('⚡ Arms spent! Rest to refill stamina.',1.8)}
+   else{
+     stamina=Math.max(0,stamina-17*dt);
+     player.vy=keys.jump?-118:0;player.vx=(keys.left?-70:0)+(keys.right?70:0);
+     if(player.y+player.h<=vineWall.yTop+6){player.climbing=false;player.y=vineWall.yTop-player.h;player.vy=0;player.x=Math.max(player.x,3458);if(objectiveIdx===4)setObjective(5);banner('🧗 Shrine ledge reached!',2)}
+   }
+ }
+ /* --- horizontal move / sprint --- */
+ const wantSprint=keys.sprint&&(keys.left||keys.right)&&stamina>1&&!player.climbing;
+ const speed=wantSprint?385:258;
+ if(wantSprint)stamina=Math.max(0,stamina-21*dt);
+ else if(!player.climbing)stamina=Math.min(100,stamina+(player.onGround?26:13)*dt);
+ if(!player.climbing){
+   if(keys.left){player.vx=-speed;player.face=-1}
+   else if(keys.right){player.vx=speed;player.face=1}
+   else player.vx*=player.onGround?Math.pow(.0001,dt):Math.pow(.05,dt);
+   if(Math.abs(player.vx)<4&&!keys.left&&!keys.right)player.vx=0;
+ }
+ player.anim+=Math.abs(player.vx)*dt*.055;
+ /* --- jump --- */
+ if(keys.jump&&player.onGround&&!player.climbing){player.vy=-795;player.onGround=false;AudioSys.jump();burst(player.x+17,player.y+player.h,'#d9c9a3',5)}
+ /* --- integrate + collide --- */
+ const rects=solidRects();
+ player.x+=player.vx*dt;
+ player.x=Math.max(4,Math.min(W-40,player.x));
+ for(const r of rects){
+   if(player.x+player.w>r.x&&player.x<r.x+r.w&&player.y+player.h>r.y+6&&player.y<r.y+r.h-4){
+     if(player.vx>0)player.x=r.x-player.w;else if(player.vx<0)player.x=r.x+r.w;
+     player.vx=0;
+   }
+ }
+ if(!player.climbing)player.vy+=GRAV*dt;
+ player.y+=player.vy*dt;
+ const wasGround=player.onGround;player.onGround=false;
+ for(const r of rects){
+   if(player.x+player.w>r.x+2&&player.x<r.x+r.w-2&&player.y+player.h>r.y&&player.y<r.y+r.h){
+     if(player.vy>=0&&player.y+player.h-r.y<42){player.y=r.y-player.h;player.vy=0;player.onGround=true}
+     else if(player.vy<0&&r.y+r.h-player.y<42){player.y=r.y+r.h;player.vy=0}
+   }
+ }
+ if(player.climbing)player.onGround=false;
+ /* --- fell in river / pit --- */
+ if(player.y>640){
+   hp-=15;shake=.4;AudioSys.hurt();refreshHUD();
+   if(hp<=0){lose();return}
+   banner('🌊 The river spits you back at the flag. −15 HP',2.2);
+   player.x=checkpoint.x;player.y=checkpoint.y;player.vx=0;player.vy=0;invuln=1.5;
+ }
+ /* --- checkpoints --- */
+ for(const c of checkpoints){if(Math.abs(player.x-c.x)<36&&player.onGround&&checkpoint.x!==c.x){checkpoint={x:c.x,y:player.y};banner('🚩 Checkpoint flag reached',1.6);AudioSys.pickup()}}
+ /* --- cache: Vine Rope --- */
+ if(!cache.got&&Math.abs(player.x-cache.x)<52&&Math.abs(player.y-cache.y)<90){
+   cache.got=true;hasRope=true;AudioSys.claim();burst(cache.x,cache.y,'#f5c542',22);
+   banner('🪢 VINE ROPE claimed! Press R at a golden anchor post.',3.4);
+   awardBadge('kit','First Kit Earned');setObjective(1);refreshHUD();
+ }
+ /* --- bait bush --- */
+ if(baitBush.timer<=0&&Math.abs(player.x-baitBush.x)<54&&Math.abs(player.y-baitBush.y)<95){
+   const first=!hasBaitKit;hasBaitKit=true;baitCount=Math.min(3,baitCount+3);baitBush.timer=12;AudioSys.pickup();
+   banner(first?'🍌 BANANA BAIT gathered ×3! Press B to toss.':'🍌 Bait restocked ×3',3);
+   if(objectiveIdx===2)setObjective(3);refreshHUD();
+ }
+ /* --- bananas --- */
+ for(const b of bananas){
+   if(!b.got&&Math.abs(player.x+17-b.x)<36&&Math.abs(player.y+26-b.y)<48){
+     b.got=true;bananaCount++;hp=Math.min(100,hp+8);stamina=Math.min(100,stamina+30);AudioSys.pickup();
+     burst(b.x,b.y,'#ffe066',8);refreshHUD();
+   }
+ }
+ /* --- thorns --- */
+ for(const th of thorns){
+   if(player.onGround&&player.x+player.w>th.x+6&&player.x<th.x+th.w-6&&player.y+player.h>488){
+     hurt(12,player.x+17<th.x+th.w/2?-260:260,'🌵 Thorn patch!');
+   }
+ }
+ /* --- thrown bait + sentinel --- */
+ if(thrownBait){
+   const tb=thrownBait;
+   if(!tb.landed){tb.vy+=GRAV*.8*dt;tb.x+=tb.vx*dt;tb.y+=tb.vy*dt;
+     if(tb.y>=478){tb.y=478;tb.landed=true;tb.timer=9;
+       if(Math.abs(tb.x-sentinel.x)<560&&!gate.open){sentinel.state='toBait';sentinel.targetX=tb.x}
+       else banner('🍌 Bait landed — too far from the Sentinel to matter.',2);
+     }
+   }else{tb.timer-=dt;if(tb.timer<=0)thrownBait=null}
+ }
+ updateSentinel(dt);
+ /* --- falling rocks (shrine) --- */
+ if(player.x>3420&&player.x<4320){
+   rockTimer-=dt;
+   if(rockTimer<=0){rockTimer=1.7+Math.random()*1.3;rocks.push({x:player.x+17+(Math.random()-.5)*150,y:-30,vy:0,warn:.85})}
+ }
+ rocks=rocks.filter(r=>{
+   if(r.warn>0){r.warn-=dt;return true}
+   r.vy+=GRAV*1.15*dt;r.y+=r.vy*dt;
+   if(Math.abs(r.x-(player.x+17))<34&&r.y>player.y-8&&r.y<player.y+player.h){hurt(15,player.face*-200,'🪨 Falling rock!');return false}
+   if(r.y>560){burst(r.x,540,'#b8a888',8);return false}
+   return true;
+ });
+ /* --- relic --- */
+ if(!relic.got&&Math.abs(player.x+17-relic.x)<48&&Math.abs(player.y+26-relic.y)<70){
+   relic.got=true;relicGot=true;AudioSys.claim();burst(relic.x,relic.y,'#f5c542',36);
+   banner('☀️ CASCADE RELIC claimed! East to the Sun Gate!',3.4);setObjective(6);
+ }
+ /* --- exit --- */
+ if(relicGot&&player.x>exitGate.x-30){win();return}
+ /* --- prompts --- */
+ const anchor=nearAnchor();
+ if(anchor)prompt('🪢 Press R / tap Rope to rig a vine bridge across '+anchor.label);
+ else if(atVine&&!player.climbing)prompt('🧗 Hold ▲ / W to climb the vine wall (drains stamina)');
+ else if(hasBaitKit&&baitCount>0&&!gate.open&&Math.abs(player.x-sentinel.x)<460)prompt('🍌 Press B / tap Bait — pull the Sentinel off its gate');
+ else if(!cache.got&&Math.abs(player.x-cache.x)<170)prompt('📦 The supply cache — walk up to claim your kit');
+ else prompt(null);
+ /* --- camera --- */
+ const target=Math.max(0,Math.min(W-VIEW_W,player.x+17-VIEW_W*.42));
+ camX+=(target-camX)*Math.min(1,dt*5);
+ refreshHUD();
+}
+function updateSentinel(dt){
+ const s=sentinel;
+ if(s.state==='patrol'){
+   if(!gate.open&&Math.abs(player.x-s.x)<300&&player.y>380){s.state='chase'}
+   else{s.x+=s.dir*55*dt;if(s.x<2920)s.dir=1;if(s.x>3160)s.dir=-1}
+ }
+ if(s.state==='chase'){
+   const d=Math.sign(player.x-s.x)||1;s.dir=d;s.x+=d*118*dt;
+   s.x=Math.max(2880,Math.min(3200,s.x));
+   if(Math.abs(player.x-s.x)>430)s.state='patrol';
+ }
+ if(s.state==='toBait'){
+   const d=Math.sign(s.targetX-s.x)||1;s.dir=d;s.x+=d*165*dt;
+   if(Math.abs(s.x-s.targetX)<26){s.state='eating';s.timer=7;AudioSys.eat();
+     if(!gate.open){gate.open=true;AudioSys.gate();banner('🍌 The Sentinel abandons its gate for the bait — the way east grinds open!',3.6);
+       awardBadge('baited','Baited the Guardian');if(objectiveIdx===3)setObjective(4)}
+   }
+ }
+ if(s.state==='eating'){s.timer-=dt;if(s.timer<=0){s.state='patrol';if(thrownBait)thrownBait=null}}
+ /* contact damage */
+ if(Math.abs(player.x-s.x)<52&&Math.abs(player.y-s.y)<74&&s.state!=='eating'){
+   hurt(16,player.x<s.x?-320:320,'🗿 The Stone Sentinel swats you!');
+ }
+}
+/* ================= DRAW ================= */
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function draw(){
+ const shx=shake>0?(Math.random()-.5)*10:0,shy=shake>0?(Math.random()-.5)*8:0;
+ /* sky */
+ const sky=ctx.createLinearGradient(0,0,0,VIEW_H);
+ sky.addColorStop(0,'#7ec8e8');sky.addColorStop(.45,'#bfe6ef');sky.addColorStop(.75,'#f7e3ae');sky.addColorStop(1,'#f2c879');
+ ctx.fillStyle=sky;ctx.fillRect(0,0,VIEW_W,VIEW_H);
+ /* sun */
+ const sunX=760-camX*.04,sunY=86;
+ const sg=ctx.createRadialGradient(sunX,sunY,8,sunX,sunY,120);
+ sg.addColorStop(0,'rgba(255,244,190,.95)');sg.addColorStop(.35,'rgba(255,214,110,.55)');sg.addColorStop(1,'rgba(255,214,110,0)');
+ ctx.fillStyle=sg;ctx.fillRect(sunX-130,sunY-130,260,260);
+ ctx.fillStyle='#fff3c4';ctx.beginPath();ctx.arc(sunX,sunY,34,0,7);ctx.fill();
+ /* far temple mountains (parallax .18) */
+ ctx.fillStyle='rgba(84,120,110,.55)';
+ for(let i=-1;i<6;i++){const bx=i*300-(camX*.18%300);ctx.beginPath();ctx.moveTo(bx,430);ctx.lineTo(bx+90,240);ctx.lineTo(bx+150,240);ctx.lineTo(bx+185,190);ctx.lineTo(bx+220,190);ctx.lineTo(bx+255,240);ctx.lineTo(bx+330,430);ctx.closePath();ctx.fill()}
+ /* waterfall backdrop (parallax .45, anchored to grotto) */
+ drawWaterfall(2050-camX*.45);
+ drawWaterfall(3950-camX*.45);
+ /* canopy hills (parallax .5) */
+ ctx.fillStyle='rgba(46,104,58,.75)';
+ for(let i=-1;i<7;i++){const bx=i*260-(camX*.5%260);ctx.beginPath();ctx.arc(bx+130,470,150,Math.PI,0);ctx.fill()}
+ ctx.fillStyle='rgba(34,84,46,.85)';
+ for(let i=-1;i<7;i++){const bx=i*320+120-(camX*.65%320);ctx.beginPath();ctx.arc(bx+160,520,170,Math.PI,0);ctx.fill()}
+ /* world space */
+ ctx.save();ctx.translate(-Math.round(camX)+shx,shy);
+ drawRiver();drawPlatforms();drawBridges();drawVineWall();drawGate();drawThorns();
+ drawCheckpoints();drawCache();drawBaitBush();drawBananas();drawAnchors();drawRelic();drawExit();
+ if(thrownBait)drawBanana(thrownBait.x,thrownBait.y,1.15);
+ drawSentinel();drawRocks();drawPlayer();
+ for(const p of particles){ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()}
+ ctx.globalAlpha=1;
+ ctx.restore();
+ /* pollen / fireflies */
+ ctx.fillStyle='rgba(255,240,170,.8)';
+ for(let i=0;i<26;i++){const px=(i*173+tGlob*(12+i%5*4))%(VIEW_W+40)-20,py=120+((i*97)%340)+Math.sin(tGlob*1.4+i)*9;ctx.beginPath();ctx.arc(px,py,1.8,0,7);ctx.fill()}
+ /* vignette */
+ const vg=ctx.createRadialGradient(480,270,320,480,270,640);
+ vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(20,12,0,.34)');
+ ctx.fillStyle=vg;ctx.fillRect(0,0,VIEW_W,VIEW_H);
+}
+function drawWaterfall(cx){
+ if(cx<-420||cx>VIEW_W+420)return;
+ const top=58,bot=512,w=210;
+ ctx.fillStyle='rgba(90,110,105,.8)';
+ ctx.beginPath();ctx.moveTo(cx-w/2-70,bot);ctx.lineTo(cx-w/2-26,top+40);ctx.lineTo(cx+w/2+26,top+40);ctx.lineTo(cx+w/2+70,bot);ctx.closePath();ctx.fill();
+ const wg=ctx.createLinearGradient(cx-w/2,0,cx+w/2,0);
+ wg.addColorStop(0,'rgba(160,220,245,.75)');wg.addColorStop(.5,'rgba(235,250,255,.95)');wg.addColorStop(1,'rgba(150,210,240,.75)');
+ ctx.fillStyle=wg;ctx.fillRect(cx-w/2,top,w,bot-top);
+ ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=3;
+ for(let i=0;i<9;i++){const lx=cx-w/2+16+i*(w-32)/8;const off=(tGlob*260+i*67)%(bot-top);
+   ctx.beginPath();ctx.moveTo(lx,top+off);ctx.lineTo(lx,Math.min(bot,top+off+70));ctx.stroke();
+   ctx.beginPath();ctx.moveTo(lx,top+((off+230)%(bot-top)));ctx.lineTo(lx,Math.min(bot,top+((off+230)%(bot-top))+54));ctx.stroke()}
+ ctx.fillStyle='rgba(255,255,255,.5)';
+ for(let i=0;i<7;i++){const mx=cx-w/2+i*w/6+Math.sin(tGlob*2+i)*8;ctx.beginPath();ctx.arc(mx,bot-6,26+((i*13)%18),0,7);ctx.fill()}
+}
+function drawRiver(){
+ ctx.fillStyle='#2e7fa8';ctx.fillRect(1030,528,380,40);
+ ctx.strokeStyle='rgba(255,255,255,.65)';ctx.lineWidth=2;
+ for(let i=0;i<6;i++){const y=536+i*5;ctx.beginPath();for(let x=1030;x<=1410;x+=24)ctx.lineTo(x,y+Math.sin(x*.05+tGlob*4+i)*2);ctx.stroke()}
+ ctx.fillStyle='#5d4a33';ctx.fillRect(1028,500,26,44);ctx.fillRect(1366,500,26,44);
+}
+function drawPlatforms(){
+ for(const p of plats){
+   if(p.x+p.w<camX-40||p.x>camX+VIEW_W+40)continue;
+   const g=ctx.createLinearGradient(0,p.y,0,p.y+p.h);
+   g.addColorStop(0,'#8a7a5c');g.addColorStop(.25,'#6f5f45');g.addColorStop(1,'#463a28');
+   ctx.fillStyle=g;ctx.fillRect(p.x,p.y,p.w,p.h);
+   ctx.fillStyle='#4d9e57';ctx.fillRect(p.x,p.y,p.w,10);
+   ctx.fillStyle='#67bd6d';for(let x=p.x+6;x<p.x+p.w-4;x+=26){ctx.fillRect(x,p.y-4-((x*7)%5),3,7)}
+   ctx.strokeStyle='rgba(0,0,0,.28)';ctx.lineWidth=2;
+   for(let x=p.x+44;x<p.x+p.w;x+=64){ctx.beginPath();ctx.moveTo(x,p.y+12);ctx.lineTo(x,p.y+Math.min(p.h,52));ctx.stroke()}
+   ctx.beginPath();ctx.moveTo(p.x,p.y+30);ctx.lineTo(p.x+p.w,p.y+30);ctx.stroke();
+   /* carved sun glyphs on shrine stone */
+   if(p.y<400){ctx.fillStyle='rgba(245,197,66,.75)';for(let x=p.x+30;x<p.x+p.w-10;x+=72){ctx.beginPath();ctx.arc(x,p.y+16,5,0,7);ctx.fill()}}
+ }
+}
+function drawBridges(){
+ for(const b of bridges){
+   if(!b.deployed)continue;
+   ctx.strokeStyle='#7a5a2e';ctx.lineWidth=5;
+   ctx.beginPath();ctx.moveTo(b.x,b.y-6);ctx.quadraticCurveTo(b.x+b.w/2,b.y+22,b.x+b.w,b.y-6);ctx.stroke();
+   ctx.strokeStyle='#4d9e57';ctx.lineWidth=3;
+   ctx.beginPath();ctx.moveTo(b.x,b.y-26);ctx.quadraticCurveTo(b.x+b.w/2,b.y+2,b.x+b.w,b.y-26);ctx.stroke();
+   for(let x=b.x+8;x<b.x+b.w;x+=30){const sag=Math.sin((x-b.x)/b.w*Math.PI)*13;
+     ctx.fillStyle='#9a743f';ctx.fillRect(x-11,b.y-4+sag,24,8);
+     ctx.strokeStyle='rgba(60,90,40,.8)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,b.y-24+sag);ctx.lineTo(x,b.y-2+sag);ctx.stroke()}
+ }
+}
+function drawAnchors(){
+ for(const b of bridges){
+   if(b.deployed)continue;
+   const pulse=1+Math.sin(tGlob*4)*.12;
+   ctx.fillStyle='#6f5f45';ctx.fillRect(b.anchorX-7,b.y-58,14,58);
+   ctx.fillStyle='#8a7a5c';ctx.fillRect(b.anchorX-14,b.y-66,28,12);
+   ctx.save();ctx.translate(b.anchorX,b.y-80);ctx.scale(pulse,pulse);
+   ctx.strokeStyle='#f5c542';ctx.lineWidth=5;ctx.beginPath();ctx.arc(0,0,13,0,7);ctx.stroke();
+   ctx.fillStyle='#ffdf8a';ctx.beginPath();ctx.arc(0,0,5,0,7);ctx.fill();ctx.restore();
+   ctx.font='bold 13px Georgia';ctx.textAlign='center';ctx.fillStyle='#fff3c4';
+   ctx.fillText('⚓ ROPE ANCHOR',b.anchorX,b.y-104);
+ }
+}
+function drawVineWall(){
+ ctx.fillStyle='#5d4a33';ctx.fillRect(vineWall.x+18,vineWall.yTop,34,vineWall.yBot-vineWall.yTop);
+ ctx.strokeStyle='#2e7d3b';ctx.lineWidth=6;
+ for(let i=0;i<4;i++){ctx.beginPath();const vx=vineWall.x-6+i*13;
+   ctx.moveTo(vx,vineWall.yBot);
+   for(let y=vineWall.yBot;y>=vineWall.yTop;y-=22)ctx.lineTo(vx+Math.sin(y*.06+i*2)*7,y);
+   ctx.stroke()}
+ ctx.fillStyle='#67bd6d';
+ for(let y=vineWall.yBot-16;y>vineWall.yTop;y-=34){ctx.beginPath();ctx.ellipse(vineWall.x+2+((y*3)%26),y,10,5,.6,0,7);ctx.fill()}
+ ctx.font='bold 13px Georgia';ctx.textAlign='center';ctx.fillStyle='#eaffea';
+ ctx.fillText('🧗 VINE WALL',vineWall.x+16,vineWall.yTop-14);
+}
+function drawGate(){
+ const gy=gate.y+gate.openT*gate.h,gh=gate.h*(1-gate.openT);
+ ctx.fillStyle='#6f5f45';ctx.fillRect(gate.x-16,gate.y-34,gate.w+32,34);
+ ctx.fillStyle='#f5c542';ctx.beginPath();ctx.arc(gate.x+gate.w/2,gate.y-17,9,0,7);ctx.fill();
+ if(gh>4){ctx.fillStyle='#54432c';ctx.fillRect(gate.x,gy,gate.w,gh);
+   ctx.strokeStyle='#2e2415';ctx.lineWidth=3;
+   for(let y=gy+16;y<gy+gh;y+=26){ctx.beginPath();ctx.moveTo(gate.x,y);ctx.lineTo(gate.x+gate.w,y);ctx.stroke()}
+   ctx.fillStyle='#8a6420';ctx.fillRect(gate.x+gate.w/2-4,gy,8,gh)}
+}
+function drawThorns(){
+ for(const th of thorns){
+   ctx.strokeStyle='#3d5a26';ctx.lineWidth=4;
+   for(let x=th.x;x<th.x+th.w;x+=11){ctx.beginPath();ctx.moveTo(x,502);ctx.quadraticCurveTo(x+4,478,x+9,466-((x*5)%12));ctx.stroke()}
+   ctx.fillStyle='#c94f6d';
+   for(let x=th.x+8;x<th.x+th.w;x+=22){ctx.beginPath();ctx.arc(x,480,4,0,7);ctx.fill()}
+ }
+}
+function drawCheckpoints(){
+ for(const c of checkpoints){
+   const active=checkpoint.x===c.x;
+   ctx.strokeStyle='#7a5a2e';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(c.x,500);ctx.lineTo(c.x,436);ctx.stroke();
+   ctx.fillStyle=active?'#f5c542':'#b8a888';
+   ctx.beginPath();ctx.moveTo(c.x,436);ctx.lineTo(c.x+30+Math.sin(tGlob*5+c.x)*3,444);ctx.lineTo(c.x,454);ctx.closePath();ctx.fill();
+ }
+}
+function drawCache(){
+ if(cache.got){ctx.fillStyle='#7a5a2e';ctx.fillRect(cache.x-26,478,52,22);return}
+ const bob=Math.sin(tGlob*3)*3;
+ ctx.fillStyle='rgba(245,197,66,.35)';ctx.beginPath();ctx.arc(cache.x,cache.y+16,44+Math.sin(tGlob*4)*5,0,7);ctx.fill();
+ ctx.fillStyle='#8a5a2b';rr(cache.x-30,cache.y+6+bob,60,42,6);ctx.fill();
+ ctx.fillStyle='#a8703a';rr(cache.x-30,cache.y-6+bob,60,18,6);ctx.fill();
+ ctx.fillStyle='#f5c542';ctx.fillRect(cache.x-6,cache.y+8+bob,12,16);
+ ctx.font='24px Georgia';ctx.textAlign='center';ctx.fillText('🪢',cache.x,cache.y-20+bob);
+ ctx.font='bold 13px Georgia';ctx.fillStyle='#fff3c4';ctx.fillText('SUPPLY CACHE',cache.x,cache.y-42+bob);
+}
+function drawBaitBush(){
+ ctx.fillStyle='#2e7d3b';ctx.beginPath();ctx.arc(baitBush.x,baitBush.y+22,42,0,7);ctx.fill();
+ ctx.fillStyle='#3f9e4d';ctx.beginPath();ctx.arc(baitBush.x-26,baitBush.y+34,28,0,7);ctx.arc(baitBush.x+28,baitBush.y+34,28,0,7);ctx.fill();
+ if(baitBush.timer<=0){for(let i=0;i<5;i++)drawBanana(baitBush.x-26+i*14,baitBush.y+8+((i*17)%26),.9);
+   ctx.font='bold 13px Georgia';ctx.textAlign='center';ctx.fillStyle='#fff3c4';ctx.fillText('🍌 BANANA BAIT',baitBush.x,baitBush.y-40)}
+}
+function drawBanana(x,y,s){
+ ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.rotate(-.5);
+ ctx.strokeStyle='#ffd93b';ctx.lineWidth=7;ctx.lineCap='round';
+ ctx.beginPath();ctx.arc(0,-4,13,.25*Math.PI,.95*Math.PI);ctx.stroke();
+ ctx.strokeStyle='#e8b91e';ctx.lineWidth=3;
+ ctx.beginPath();ctx.arc(0,-4,9,.3*Math.PI,.9*Math.PI);ctx.stroke();
+ ctx.restore();
+}
+function drawBananas(){for(const b of bananas){if(!b.got)drawBanana(b.x,b.y+Math.sin(tGlob*3+b.x)*3,1)}}
+function drawRelic(){
+ if(relic.got)return;
+ const bob=Math.sin(tGlob*2.6)*5;
+ ctx.fillStyle='#6f5f45';ctx.fillRect(relic.x-30,232,60,20);
+ const g=ctx.createRadialGradient(relic.x,relic.y+bob,4,relic.x,relic.y+bob,62);
+ g.addColorStop(0,'rgba(255,240,180,.95)');g.addColorStop(1,'rgba(255,214,110,0)');
+ ctx.fillStyle=g;ctx.fillRect(relic.x-70,relic.y-70+bob,140,140);
+ ctx.save();ctx.translate(relic.x,relic.y+bob);ctx.rotate(Math.sin(tGlob*1.6)*.14);
+ ctx.fillStyle='#f5c542';ctx.beginPath();ctx.arc(0,0,19,0,7);ctx.fill();
+ ctx.fillStyle='#ffdf8a';ctx.beginPath();ctx.arc(0,0,12,0,7);ctx.fill();
+ ctx.strokeStyle='#b8860b';ctx.lineWidth=4;
+ for(let i=0;i<8;i++){const a=i*Math.PI/4+tGlob*.7;ctx.beginPath();ctx.moveTo(Math.cos(a)*23,Math.sin(a)*23);ctx.lineTo(Math.cos(a)*32,Math.sin(a)*32);ctx.stroke()}
+ ctx.restore();
+ ctx.font='bold 14px Georgia';ctx.textAlign='center';ctx.fillStyle='#fff3c4';
+ ctx.fillText('☀️ CASCADE RELIC',relic.x,relic.y-52+bob);
+}
+function drawExit(){
+ const x=exitGate.x;
+ ctx.fillStyle='#6f5f45';ctx.fillRect(x-46,392,20,108);ctx.fillRect(x+30,392,20,108);
+ ctx.fillRect(x-56,368,124,26);
+ ctx.fillStyle='#f5c542';ctx.beginPath();ctx.arc(x+2,381,11,0,7);ctx.fill();
+ const g=ctx.createLinearGradient(0,394,0,500);
+ g.addColorStop(0,'rgba(255,233,163,'+(relicGot?.85:.3)+')');g.addColorStop(1,'rgba(255,197,66,'+(relicGot?.55:.12)+')');
+ ctx.fillStyle=g;ctx.fillRect(x-26,394,56,106);
+ ctx.font='bold 14px Georgia';ctx.textAlign='center';ctx.fillStyle='#fff3c4';
+ ctx.fillText('☀️ SUN GATE',x+2,356);
+}
+function drawSentinel(){
+ const s=sentinel,eating=s.state==='eating';
+ const bob=eating?Math.abs(Math.sin(tGlob*7))*4:Math.sin(tGlob*2.2)*2;
+ ctx.save();ctx.translate(s.x,s.y+bob);ctx.scale(s.dir,1);
+ ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(0,72-bob,40,8,0,0,7);ctx.fill();
+ /* stone ape body */
+ ctx.fillStyle='#7d7466';rr(-30,18,60,54,16);ctx.fill();
+ ctx.fillStyle='#948a78';rr(-24,26,48,40,14);ctx.fill();
+ ctx.fillStyle='#6b6254';rr(-30,10,60,34,15);ctx.fill();           // head
+ ctx.fillStyle='#a89c86';rr(-19,22,38,20,9);ctx.fill();            // muzzle
+ ctx.fillStyle='#4c4438';ctx.beginPath();ctx.arc(-5,31,3.4,0,7);ctx.arc(6,31,3.4,0,7);ctx.fill();
+ ctx.fillStyle=eating?'#7ee787':'#ffb03a';
+ ctx.beginPath();ctx.arc(-13,20,4.6,0,7);ctx.arc(13,20,4.6,0,7);ctx.fill();
+ ctx.fillStyle='#5d5546';rr(-44,24,17,44,8);ctx.fill();rr(27,24,17,44,8);ctx.fill(); // arms
+ ctx.fillStyle='#4d9e57';ctx.beginPath();ctx.arc(-16,8,11,0,7);ctx.arc(14,4,9,0,7);ctx.fill(); // moss
+ ctx.strokeStyle='#f5c542';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,52,9,0,7);ctx.stroke(); // chest glyph
+ ctx.restore();
+ ctx.font='bold 12px Georgia';ctx.textAlign='center';ctx.fillStyle='#fff3c4';
+ ctx.fillText(eating?'🍌 “Mine. All mine.”':'🗿 STONE SENTINEL',s.x,s.y-14);
+ if(s.state==='chase'){ctx.font='22px Georgia';ctx.fillText('❗',s.x,s.y-32)}
+}
+function drawRocks(){
+ for(const r of rocks){
+   if(r.warn>0){ctx.fillStyle='rgba(60,40,20,.45)';ctx.beginPath();ctx.ellipse(r.x,Math.min(496,player.y+player.h+4),22,6,0,0,7);ctx.fill();
+     ctx.font='16px Georgia';ctx.textAlign='center';ctx.fillText('⚠️',r.x,Math.min(478,player.y-8));continue}
+   ctx.fillStyle='#7d7466';ctx.beginPath();ctx.arc(r.x,r.y,17,0,7);ctx.fill();
+   ctx.fillStyle='#948a78';ctx.beginPath();ctx.arc(r.x-5,r.y-5,10,0,7);ctx.fill();
+ }
+}
+function drawPlayer(){
+ const p=player;
+ if(invuln>0&&Math.floor(tGlob*14)%2===0&&mode==='play')ctx.globalAlpha=.45;
+ ctx.save();ctx.translate(p.x+17,p.y);ctx.scale(p.face,1);
+ ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(0,53,20,5,0,0,7);ctx.fill();
+ const run=p.onGround&&Math.abs(p.vx)>20,leg=run?Math.sin(p.anim)*11:0;
+ ctx.strokeStyle='#5a4632';ctx.lineWidth=8;ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(0,34);ctx.lineTo(leg,50);ctx.moveTo(0,34);ctx.lineTo(-leg,50);ctx.stroke();
+ ctx.fillStyle='#b8542e';rr(-11,14,22,24,7);ctx.fill();              // jacket
+ ctx.fillStyle='#7a4d21';rr(-19,16,11,20,5);ctx.fill();              // backpack
+ if(hasRope){ctx.strokeStyle='#c9a35c';ctx.lineWidth=4;ctx.beginPath();ctx.arc(-14,24,8,0,7);ctx.stroke()}
+ ctx.strokeStyle='#e8b08a';ctx.lineWidth=7;
+ const arm=p.climbing?-16:(run?Math.sin(p.anim)*9:4);
+ ctx.beginPath();ctx.moveTo(4,20);ctx.lineTo(12,20+arm);ctx.stroke();
+ ctx.fillStyle='#e8b08a';ctx.beginPath();ctx.arc(2,6,10,0,7);ctx.fill(); // head
+ ctx.fillStyle='#c9a35c';ctx.fillRect(-13,-4,30,5);                   // hat brim
+ ctx.fillStyle='#a87f3d';rr(-8,-13,20,10,4);ctx.fill();               // hat crown
+ ctx.fillStyle='#2b1d10';ctx.beginPath();ctx.arc(8,6,2,0,7);ctx.fill();
+ ctx.restore();ctx.globalAlpha=1;
+}
+/* ================= INPUT ================= */
+const KEYMAP={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'jump',KeyW:'jump',Space:'jump',ShiftLeft:'sprint',ShiftRight:'sprint'};
+addEventListener('keydown',e=>{
+ if(KEYMAP[e.code]){keys[KEYMAP[e.code]]=true;if(mode==='play')e.preventDefault()}
+ if(e.code==='KeyR')useRope();
+ if(e.code==='KeyB'||e.code==='KeyF')throwBait();
+ if(e.code==='KeyM')toggleMute();
+ if(e.code==='Enter'&&mode==='home')startPlay();
+});
+addEventListener('keyup',e=>{if(KEYMAP[e.code])keys[KEYMAP[e.code]]=false});
+function bindTouch(id,key){
+ const el=document.getElementById(id);
+ const on=e=>{e.preventDefault();keys[key]=true;AudioSys.init()};
+ const off=e=>{e.preventDefault();keys[key]=false};
+ el.addEventListener('pointerdown',on);el.addEventListener('pointerup',off);
+ el.addEventListener('pointerleave',off);el.addEventListener('pointercancel',off);
+ el.addEventListener('contextmenu',e=>e.preventDefault());
+}
+bindTouch('tLeft','left');bindTouch('tRight','right');bindTouch('tJump','jump');bindTouch('tSprint','sprint');
+function toggleMute(){AudioSys.muted=!AudioSys.muted;document.getElementById('muteBtn').textContent=AudioSys.muted?'🔇':'🔊'}
+document.getElementById('muteBtn').onclick=()=>{AudioSys.init();toggleMute()};
+document.getElementById('ropeBtn').onclick=()=>{AudioSys.init();useRope()};
+document.getElementById('baitBtn').onclick=()=>{AudioSys.init();throwBait()};
+document.getElementById('startBtn').onclick=startPlay;
+document.getElementById('againBtn').onclick=startPlay;
+document.getElementById('retryBtn').onclick=retryCheckpoint;
+document.getElementById('restartBtn').onclick=startPlay;
+document.getElementById('homeBtn').onclick=()=>{
+ mode='home';document.getElementById('endScreen').classList.add('hidden');
+ document.getElementById('homeScreen').classList.remove('hidden');
+ document.getElementById('hud').classList.remove('on');
+ document.getElementById('touch').classList.remove('on');
+ document.getElementById('shelf').textContent=shelfText();resetRun();
+};
+setInterval(()=>{if(mode==='home'){tipIdx=(tipIdx+1)%KONG_TIPS.length;document.getElementById('kongTip').textContent=KONG_TIPS[tipIdx]}},7000);
+
+/* ================= LOOP / INIT ================= */
+document.getElementById('shelf').textContent=shelfText();
+resetRun();
+/* gentle idle pan behind the home screen */
+let last=performance.now();
+function frame(now){
+ const dt=Math.min(.033,(now-last)/1000);last=now;
+ if(mode==='home'){tGlob+=dt;camX=420+Math.sin(tGlob*.11)*380;player.x=camX+300;player.y=448;player.face=1;player.anim+=dt*7}
+ else update(dt);
+ draw();
+ requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+/* test hook (read-only state for verification) */
+window.__game={get mode(){return mode},get player(){return player},get hp(){return hp},get stamina(){return stamina},
+ get objective(){return objectiveIdx},get hasRope(){return hasRope},get bait(){return baitCount},
+ get gateOpen(){return gate.open},get relicGot(){return relicGot},get bananas(){return bananaCount},get baitCount(){return baitCount},
+ get bridges(){return bridges.map(b=>b.deployed)},get sentinel(){return sentinel.state},save:()=>save,
+ start:startPlay,rope:useRope,throwBait,keys};
+</script>
+</body>
+</html>
